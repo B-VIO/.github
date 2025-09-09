@@ -1,0 +1,26 @@
+# Global owners
+* @B-VIO/owners
+
+# Security-critical paths
+/.github/workflows/          @B-VIO/security @B-VIO/owners
+/schemas/                    @B-VIO/protocol @B-VIO/security
+/security/                   @B-VIO/security
+*.security                   @B-VIO/security
+SECURITY.md                  @B-VIO/security
+
+# Component ownership
+/violoop-desktop/            @B-VIO/desktop
+/violoop-mobile/             @B-VIO/mobile
+/violoop-pro/                @B-VIO/pro
+/violoop-lite/               @B-VIO/lite
+/violoop-protocol/           @B-VIO/protocol
+/bvio-agent/                 @B-VIO/agent
+
+# Documentation
+/docs/                       @B-VIO/docs
+*.md                         @B-VIO/docs
+
+# Build and CI
+Dockerfile*                  @B-VIO/devops
+docker-compose*              @B-VIO/devops
+.github/                     @B-VIO/devops

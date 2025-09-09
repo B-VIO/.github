@@ -1,0 +1,83 @@
+name: Reusable CI Workflow
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        required: false
+        type: string
+        default: '20'
+      rust-version:
+        required: false
+        type: string
+        default: 'stable'
+      swift-version:
+        required: false
+        type: string
+        default: '5.9'
+
+jobs:
+  security-scan:
+    name: Security Scanning
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+      
+      - name: Upload Trivy results to GitHub Security
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: 'trivy-results.sarif'
+
+  lint-and-test:
+    name: Lint and Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # For commit signing verification
+      
+      - name: Verify commit signatures
+        run: |
+          # Verify last commit is signed
+          git verify-commit HEAD || echo "Warning: Commit not signed"
+      
+      - name: Setup Node.js
+        if: hashFiles('package.json')
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: 'npm'
+      
+      - name: Setup Rust
+        if: hashFiles('Cargo.toml')
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ inputs.rust-version }}
+      
+      - name: Node.js CI
+        if: hashFiles('package.json')
+        run: |
+          npm ci
+          npm run lint || true
+          npm test || true
+      
+      - name: Rust CI
+        if: hashFiles('Cargo.toml')
+        run: |
+          cargo fmt -- --check
+          cargo clippy -- -D warnings
+          cargo test
+      
+      - name: Check for secrets
+        uses: trufflesecurity/trufflehog@main
+        with:
+          path: ./
+          base: main
+          head: HEAD

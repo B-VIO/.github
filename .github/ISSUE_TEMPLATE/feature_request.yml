@@ -1,0 +1,65 @@
+name: Feature Request
+description: Suggest a new feature for B-VIO projects
+title: "[FEATURE] "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      description: Which component would this feature affect?
+      options:
+        - Violoop Lite
+        - Violoop Pro
+        - Violoop Desktop
+        - Violoop Mobile
+        - Protocol
+        - Agent
+        - Multiple Components
+    validations:
+      required: true
+  
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: What problem does this feature solve?
+      placeholder: I'm always frustrated when...
+    validations:
+      required: true
+  
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+      description: Describe the solution you'd like
+    validations:
+      required: true
+  
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Any alternative solutions or features you've considered?
+  
+  - type: dropdown
+    id: approval-boundary
+    attributes:
+      label: Approval Boundary
+      description: Does this feature cross the approval security boundary?
+      options:
+        - "No"
+        - "Yes - requires user approval"
+        - "Yes - requires cryptographic signing"
+    validations:
+      required: true
+  
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Pre-submission Checklist
+      options:
+        - label: I have searched for similar feature requests
+          required: true
+        - label: This feature aligns with B-VIO's security model
+          required: true
